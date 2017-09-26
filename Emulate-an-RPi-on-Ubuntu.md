@@ -7,7 +7,7 @@ Install required packages:
 Mount the image:
 
     loop_device=$(losetup -f -P --show 2017-09-07-raspbian-stretch-lite.img)
-    sleep 5 && mount | grep ^"$loop_device" | awk '{print $1}' | xargs umount
+    sleep 5 && mount | grep ^"$loop_device" | awk '{print $1}' | xargs -r umount
     mount "$loop_device"p2 -o rw /mnt
 
 The second line above will reverse automounting, if set, otherwise, it won't do anything.
