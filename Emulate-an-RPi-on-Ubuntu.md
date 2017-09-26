@@ -1,0 +1,38 @@
+Guide for emulating an RPi on Ubuntu via chroot (terminal only, with networking), attaching a raw disk image (eg. Raspbian).
+
+Install required packages:
+
+    apt install binfmt-support qemu-user-static qemu-system-arm systemd-container
+
+Mount the image:
+
+    loop_device=$(losetup -f -P --show 2017-09-07-raspbian-stretch-lite.img)
+    sleep 5 && mount | grep ^"$loop_device" | awk '{print $1}' | xargs umount
+    mount "$loop_device"p2 -o rw /mnt
+
+The second line above will reverse automounting, if set, otherwise, it won't do anything.
+
+Some image preparation:
+
+    cp /usr/bin/qemu-arm-static /mnt/usr/bin/
+    perl -i -pe 's/^(?!#)/#/' /mnt/etc/ld.so.preload
+
+Chroot!:
+
+    systemd-nspawn -D /mnt bin/bash
+
+The warning `qemu: Unsupported syscall: 384` can be ignored (see https://docs.resin.io/troubleshooting/troubleshooting).
+
+Enjoy chrooting!
+
+After exit, cleanup:
+
+    perl -i -pe 's/^#//' /mnt/etc/ld.so.preload
+    rm /mnt/usr/bin/qemu-arm-static
+
+Then unmount:
+
+    umount "$loop_device"p2
+    losetup -d "$loop_device"
+
+Source: https://wiki.debian.org/RaspberryPi/qemu-user-static
