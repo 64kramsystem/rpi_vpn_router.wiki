@@ -28,7 +28,9 @@ Enjoy chrooting!
 After exit, cleanup:
 
     perl -i -pe 's/^#//' /mnt/etc/ld.so.preload
-    rm /mnt/usr/bin/qemu-arm-static
+    shred --random-source=/dev/zero -n 1 -u /mnt/usr/bin/qemu-arm-static
+
+The shred command will overwrite with zeros - if the image is recompressed, it will save the space.
 
 Then unmount:
 
