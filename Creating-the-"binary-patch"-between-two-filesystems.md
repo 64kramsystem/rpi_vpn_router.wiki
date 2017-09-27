@@ -62,7 +62,6 @@ Prepare the diff file, review the diff, and create the diff archive:
 Clean up:
 
     mount | grep ^/dev/loop | awk '{print $1}' | xargs -r umount
-    losetup -d $loop_dev_ref $loop_dev_work
     rm -rf $MOUNT_DIR_REF $MOUNT_DIR_WORK
 
     rm $IMAGENAME_WORK
