@@ -34,7 +34,6 @@ The shred command will overwrite with zeros - if the image is recompressed, it w
 
 Then unmount:
 
-    umount "$loop_device"p2
-    losetup -d "$loop_device"
+    mount | grep ^/dev/loop | awk '{print $1}' | xargs -r umount
 
 Source: https://wiki.debian.org/RaspberryPi/qemu-user-static
