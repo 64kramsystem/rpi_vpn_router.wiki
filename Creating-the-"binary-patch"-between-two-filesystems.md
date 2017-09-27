@@ -1,4 +1,4 @@
-# Introduction
+## Introduction
 
 This is a minimalistic approach to creating a binary patch to convert the standard image to the modified version.
 
