@@ -1,4 +1,4 @@
-This is **not** a guide for setting up the RPi as single-device Wifi access point+router (for example, using an USB Wifi dongle, or the RPi3 built-in Wifi module).
+This is **not** a project for setting up the RPi as single-device Wifi access point+router (for example, using an USB Wifi dongle, or the RPi3 built-in Wifi module).
 
 I have experience on several hardware setups (at least 5) with RPi in single-device AP+router setup; both the RPi3 integrated Wifi chip and USB Wifi dongles in general, are simply not cut for working as access point.
 
