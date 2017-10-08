@@ -4,6 +4,10 @@ Install required packages:
 
     apt install binfmt-support qemu-user-static qemu-system-arm systemd-container
 
+Temporarily disable udev events processing, in order to prevent automount (if configured):
+
+    udevadm control --stop-exec-queue
+
 Mount the image:
 
     loop_device=$(losetup -f -P --show 2017-09-07-raspbian-stretch-lite.img)
@@ -35,5 +39,9 @@ The shred command will overwrite with zeros - if the image is recompressed, it w
 Then unmount:
 
     mount | grep ^/dev/loop | awk '{print $1}' | xargs -r umount
+
+And restore udev events processing:
+
+    udevadm control --start-exec-queue
 
 Source: https://wiki.debian.org/RaspberryPi/qemu-user-static
