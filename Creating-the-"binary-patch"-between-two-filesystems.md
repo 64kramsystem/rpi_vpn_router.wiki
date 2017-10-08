@@ -6,10 +6,12 @@ For this approach to work in the present form there is a strong assumption: that
 
 ## Execution
 
+First, check [Emulate an RPi on Ubuntu](Emulate-an-RPi-on-Ubuntu) for the list of packages to install.
+
 Prepare the variables:
 
-    IMAGENAME_REF=testing.img.bak
-    IMAGENAME_WORK=testing.img
+    IMAGENAME_REF=2017-09-07-raspbian-stretch-lite.img.bak
+    IMAGENAME_WORK=2017-09-07-raspbian-stretch-lite.img
     MOUNT_DIR_REF=/mnt/ref
     MOUNT_DIR_WORK=/mnt/work
     DIFF_FILE=ref_work.diff
@@ -19,6 +21,10 @@ Create a working image:
 
     cp $IMAGENAME_REF $IMAGENAME_WORK
     mkdir $MOUNT_DIR_REF $MOUNT_DIR_WORK
+
+Temporarily disable udev events processing, in order to prevent automount (if configured):
+
+    udevadm control --stop-exec-queue
 
 Mount the image partitions:
 
@@ -38,7 +44,10 @@ Prepare the working image for emulation:
 Do the image changes:
 
     systemd-nspawn -D $MOUNT_DIR_WORK bin/bash
+    apt update
     apt install -y openvpn dnsmasq
+    apt-get clean
+    systemctl enable ssh
     exit
 
 Remove the temporary changes necessary for the emulation:
@@ -54,10 +63,9 @@ Prepare the diff file, review the diff, and create the diff archive:
       | tail -n +2 | grep -v "skipping non-regular file" | sed 's/ -> .*//' | head -n -3 \
       > $DIFF_FILE
 
-    more $DIFF_FILE
+    more $DIFF_FILE # review
 
-    # `-T` supports stdin, but it's better to review what's in the diff file before.
-    tar c -C $MOUNT_DIR_WORK -T $DIFF_FILE | pv | pixz > $DIFF_PATCH_ARCHIVE
+    cat $DIFF_FILE | grep -v '^deleting ' | tar c -C $MOUNT_DIR_WORK -T - | pv | xz > $DIFF_PATCH_ARCHIVE
 
 Clean up:
 
@@ -65,3 +73,7 @@ Clean up:
     rm -rf $MOUNT_DIR_REF $MOUNT_DIR_WORK
 
     rm $IMAGENAME_WORK
+
+And restore udev events processing:
+
+    udevadm control --start-exec-queue
